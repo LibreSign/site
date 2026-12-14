@@ -143,6 +143,15 @@ final class WooCommerceProductTransformer
             $authenticatedEnrichment['attributes'] ?? []
         );
 
+        // WordPress owns the routing rules. Never infer a language URL from a product slug.
+        $localizedLinks = [];
+        foreach ($wordPressLanguages as $language) {
+            $link = $fromApi['localized_links'][$language->slug] ?? null;
+            if (is_string($link) && $link !== '' && !empty($language->w3c)) {
+                $localizedLinks[$language->w3c] = $link;
+            }
+        }
+
         return [
             'id' => $fromApi['id'],
             'translationGroup' => $translationGroup,
@@ -156,6 +165,7 @@ final class WooCommerceProductTransformer
                 ? $publicProductDetails['short_description']
                 : ($publicProductDetails['description'] ?? ''),
             'permalink' => $publicProductDetails['permalink'] ?? $fromApi['link'],
+            'localizedLinks' => $localizedLinks,
             'buttonLabel' => $publicProductDetails['add_to_cart']['single_text']
                 ?? $publicProductDetails['add_to_cart']['text']
                 ?? 'View product',

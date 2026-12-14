@@ -14,7 +14,7 @@ final class WooCommerceProductCollectionTest extends TestCase
 {
     private const ACCOUNT_URL = 'https://account.example.test';
 
-    private const PRODUCT_FIELDS = 'id,slug,title,date,lang,translations,link,status';
+    private const PRODUCT_FIELDS = 'id,slug,title,date,lang,translations,link,status,localized_links';
 
     #[DataProvider('emptyItemsProvider')]
     public function testItemsReturnsEmptyCollectionWhenInputsAreUnavailable(
@@ -67,6 +67,9 @@ final class WooCommerceProductCollectionTest extends TestCase
             ['accountUrl' => self::ACCOUNT_URL],
             [
                 $featuredProductsUrl => [
+                    ['id' => 10],
+                ],
+                self::localizedProductsUrl([10]) => [
                     self::wpProduct(['id' => 10, 'status' => 'draft']),
                 ],
             ],
@@ -79,13 +82,15 @@ final class WooCommerceProductCollectionTest extends TestCase
     public function testItemsMapsLocalizedProductsUsingAuthenticatedAttributesWithoutMocks(): void
     {
         $page = new FakeJigsawPage(['accountUrl' => self::ACCOUNT_URL]);
-        $localizedProductsUrl = self::localizedProductsUrl([10, 11]);
         $storeProductsUrl = self::storeProductsUrl([10, 11]);
         $authenticatedProductsUrl = self::authenticatedProductsUrl([10, 11]);
 
         $collection = new FakeWooCommerceProductCollection(
             [
                 self::featuredProductsUrl() => [
+                    ['id' => 10],
+                ],
+                self::localizedProductsUrl([10]) => [
                     self::wpProduct([
                         'id' => 10,
                         'slug' => 'basic',
@@ -96,16 +101,7 @@ final class WooCommerceProductCollectionTest extends TestCase
                         'link' => self::productUrl('basic'),
                     ]),
                 ],
-                $localizedProductsUrl => [
-                    self::wpProduct([
-                        'id' => 10,
-                        'slug' => 'basic',
-                        'title' => ['rendered' => 'Basic fallback'],
-                        'date' => '2026-07-03T12:00:00',
-                        'lang' => 'en',
-                        'translations' => ['en' => 10, 'pt-br' => 11],
-                        'link' => self::productUrl('basic'),
-                    ]),
+                self::localizedProductsUrl([11]) => [
                     self::wpProduct([
                         'id' => 11,
                         'slug' => 'basic-pt',
@@ -181,7 +177,8 @@ final class WooCommerceProductCollectionTest extends TestCase
         self::assertSame('pt-BR', $items[1]['lang']);
         self::assertSame([
             self::featuredProductsUrl(),
-            $localizedProductsUrl,
+            self::localizedProductsUrl([10]),
+            self::localizedProductsUrl([11]),
             $storeProductsUrl,
             $authenticatedProductsUrl,
         ], $collection->requestedJsonUrls());
@@ -200,15 +197,7 @@ final class WooCommerceProductCollectionTest extends TestCase
         $collection = new FakeWooCommerceProductCollection(
             [
                 self::featuredProductsUrl() => [
-                    self::wpProduct([
-                        'id' => 10,
-                        'slug' => 'basic',
-                        'title' => ['rendered' => 'Basic fallback'],
-                        'date' => '2026-07-03T12:00:00',
-                        'lang' => 'en',
-                        'translations' => ['en' => 10],
-                        'link' => self::productUrl('basic'),
-                    ]),
+                    ['id' => 10],
                 ],
                 $localizedProductsUrl => [
                     self::wpProduct([
@@ -269,15 +258,7 @@ final class WooCommerceProductCollectionTest extends TestCase
         $collection = new FakeWooCommerceProductCollection(
             [
                 self::featuredProductsUrl() => [
-                    self::wpProduct([
-                        'id' => 10,
-                        'slug' => 'basic',
-                        'title' => ['rendered' => 'Basic fallback'],
-                        'date' => '2026-07-03T12:00:00',
-                        'lang' => 'en',
-                        'translations' => ['en' => 10],
-                        'link' => self::productUrl('basic'),
-                    ]),
+                    ['id' => 10],
                 ],
                 $localizedProductsUrl => [
                     self::wpProduct([
@@ -322,10 +303,33 @@ final class WooCommerceProductCollectionTest extends TestCase
         ], $collection->authenticatedEnrichmentFailures());
     }
 
+    public function testHiddenTranslationIsNotRenderedWithoutPublicCatalogData(): void
+    {
+        $page = new FakeJigsawPage(['accountUrl' => self::ACCOUNT_URL]);
+        $collection = new FakeWooCommerceProductCollection(
+            [
+                self::featuredProductsUrl() => [['id' => 10]],
+                self::localizedProductsUrl([10]) => [
+                    self::wpProduct(['translations' => ['en' => 10, 'pt-br' => 11]]),
+                ],
+                self::localizedProductsUrl([11]) => [
+                    self::wpProduct(['id' => 11, 'slug' => 'hidden', 'lang' => 'pt-br']),
+                ],
+                self::storeProductsUrl([10, 11]) => [self::storeProduct()],
+            ],
+            [self::languagesUrl() => '[]'],
+        );
+
+        $items = $collection->items($page);
+
+        self::assertCount(1, $items);
+        self::assertSame(10, $items[0]['id']);
+    }
+
     private static function featuredProductsUrl(): string
     {
         return self::ACCOUNT_URL
-            . '/wp-json/wp/v2/product?featured=true&per_page=100&_fields=' . self::PRODUCT_FIELDS;
+            . '/wp-json/wc/store/v1/products?featured=true&catalog_visibility=visible&per_page=100&_fields=id';
     }
 
     /**
@@ -345,7 +349,7 @@ final class WooCommerceProductCollectionTest extends TestCase
     {
         return self::ACCOUNT_URL
             . '/wp-json/wc/store/v1/products?include=' . implode(',', $ids)
-            . '&orderby=include&per_page=100';
+            . '&orderby=include&catalog_visibility=visible&per_page=100';
     }
 
     /**
