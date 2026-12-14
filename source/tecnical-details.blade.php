@@ -1,6 +1,6 @@
 ---
-title: "LibreSign for IT Teams - Self-Hosted Digital Signature Platform"
-description: "Deploy LibreSign on your own infrastructure. Explore API capabilities, Nextcloud integration, digital certificate support, and full control over your data."
+title: "LibreSign for IT Teams - Self-Hosted Nextcloud Signature App"
+description: "Run LibreSign on a compatible Nextcloud installation, connect external systems through its API, and manage document access on your own infrastructure."
 ---
 @extends('_layouts.main')
 
@@ -15,7 +15,7 @@ description: "Deploy LibreSign on your own infrastructure. Explore API capabilit
       [
         'title' => $page->t('Security and Compliance'),
         'icon' => $page->baseUrl . 'assets/images/solutions/it-security-icon.png',
-        'body' => $page->t('Protect your data with advanced encryption and ICP-Brasil standards, ensuring legal validity and full security control.'),
+        'body' => $page->t('Protect documents with cryptographic signing and deployment-dependent access controls. Eligibility for ICP-Brasil workflows and legal effects depend on the certificates and signing process used.'),
       ],
       [
         'title' => $page->t('Open Source Solution'),
@@ -33,7 +33,7 @@ description: "Deploy LibreSign on your own infrastructure. Explore API capabilit
       [
         'title' => $page->t('Proactive Security'),
         'icon'  => $page->baseUrl . 'assets/images/solutions/it-compliance-screen.png',
-        'body'  => $page->t('Ensure compliance with detailed audit logs and a security panel that gives complete real-time visibility.'),
+        'body'  => $page->t('Support security reviews with audit trails and administrative visibility. Regulatory compliance depends on how the service is deployed and operated.'),
       ],
       [
         'title' => $page->t('Total Flexibility'),
@@ -44,7 +44,8 @@ description: "Deploy LibreSign on your own infrastructure. Explore API capabilit
   @endphp
 
   @include('_partials.home.hero-section', [
-    'backgroundImage' => "linear-gradient(90deg, rgba(18,60,64,.96) 0%, rgba(24,76,78,.9) 33%, rgba(24,76,78,.58) 58%, rgba(0,163,190,.18) 100%), url('{$page->baseUrl}assets/images/solutions/it-hero.png')",
+    'imageSrc' => "{$page->baseUrl}assets/images/solutions/it-hero.png",
+    'overlayGradient' => "linear-gradient(90deg, rgba(18,60,64,.96) 0%, rgba(24,76,78,.9) 33%, rgba(24,76,78,.58) 58%, rgba(0,163,190,.18) 100%)",
     'title' => $page->t('Digital Signatures: Open Control and Technology for IT Teams.'),
     'description' => $page->t('From integration to security, give your team the freedom to build with robust architecture, powerful APIs, and full governance.'),
     'actions' => [
@@ -62,6 +63,17 @@ description: "Deploy LibreSign on your own infrastructure. Explore API capabilit
   ])
 
   <div class="ud-it-page">
+    <section class="ud-page-section" aria-labelledby="it-requirements-heading">
+      <div class="container">
+        <h2 id="it-requirements-heading">{{ $page->t('Installation and integration requirements') }}</h2>
+        <p>{{ $page->t('LibreSign is an app for a compatible Nextcloud server, not an independent standalone signing server. API integrations use an authorized Nextcloud account and its installation-specific permissions. Depending on configuration, external recipients can sign through invitations without a Nextcloud account.') }}</p>
+        <p>{{ $page->t('External applications can keep their own interface and workflows while their backend requests signatures and retrieves signed documents only with appropriate authorization. Consult the documentation for your installed LibreSign version.') }}</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="{{ locale_url($page, 'posts/libresign-api-guide') }}" class="btn ud-btn-solid-brand">{{ $page->t('Read the API Integration Guide') }}</a>
+          <a href="https://docs.libresign.coop/" class="btn ud-btn-outline-brand" target="_blank" rel="noopener noreferrer">{{ $page->t('Official Documentation') }}</a>
+        </div>
+      </div>
+    </section>
     @include('_partials.home.card-grid-section', [
       'sectionId'    => 'it-pillars',
       'sectionClass' => 'ud-it-pillars ud-page-section',
@@ -70,9 +82,10 @@ description: "Deploy LibreSign on your own infrastructure. Explore API capabilit
       'subtitle' => $page->t('Discover the technical pillars that give your team freedom to innovate with confidence, visibility, and governance.'),
       'items'    => $itPillarItems,
       'sectionActions' => [[
-        'href'  => '#it-architecture',
-        'label' => $page->t('Access API Documentation'),
-        'class' => 'btn ud-btn-solid-brand',
+        'href'   => 'https://docs.libresign.coop/',
+        'label'  => $page->t('Choose Your Version for API Documentation'),
+        'class'  => 'btn ud-btn-solid-brand',
+        'target' => '_blank',
       ]],
     ])
 
@@ -92,14 +105,16 @@ description: "Deploy LibreSign on your own infrastructure. Explore API capabilit
           'class' => 'btn ud-btn-solid-warm',
         ],
         [
-          'href'  => $page->baseUrl . 'assets/images/solutions/it-architecture-image.png',
-          'label' => $page->t('Download Architecture Whitepaper'),
-          'class' => 'btn ud-btn-ghost',
+          'href'   => 'https://docs.libresign.coop/',
+          'label'  => $page->t('Choose Your Version for Admin Documentation'),
+          'class'  => 'btn ud-btn-ghost',
+          'target' => '_blank',
         ],
         [
-          'href'  => 'https://github.com/LibreSign/libresign',
-          'label' => $page->t('Project on GitHub'),
-          'class' => 'btn ud-btn-ghost',
+          'href'   => 'https://github.com/LibreSign/libresign',
+          'label'  => $page->t('Project on GitHub'),
+          'class'  => 'btn ud-btn-ghost',
+          'target' => '_blank',
         ],
       ],
     ])

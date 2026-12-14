@@ -1,6 +1,6 @@
 ---
-title: "LibreSign Plans and Pricing - Featured commercial options"
-description: "Browse public LibreSign plans and featured WooCommerce subscriptions synchronized during the static site build."
+title: "LibreSign Plans and Pricing"
+description: "LibreSign is preparing commercial plans for organizations that need support, managed services, cloud infrastructure, integrations, or dedicated guidance."
 ---
 @extends('_layouts.main')
 
@@ -113,6 +113,21 @@ description: "Browse public LibreSign plans and featured WooCommerce subscriptio
             </div>
           </div>
         @endforelse
+
+        <div class="col-lg-4 col-md-6 col-sm-10">
+          <div class="ud-single-pricing h-100">
+            <div class="ud-pricing-header">
+              <h3>{{ $page->t("Professional API integration services") }}</h3>
+              <p class="ud-pricing-tagline">{{ $page->t("The LibreSign API is part of the free and open-source software; no paid plan is required to use it. Our team offers optional integration services for existing systems and workflows.") }}</p>
+              <p><a href="https://docs.libresign.coop/">{{ $page->t("Explore the API documentation") }}</a></p>
+            </div>
+            <div class="ud-pricing-footer">
+              <a href="{{ locale_url($page, 'contact-us') }}" class="btn ud-btn-outline-brand">
+                {{ $page->t("Discuss integration") }}
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>

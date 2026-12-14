@@ -1,35 +1,46 @@
 @use "variables" as *;
 /* ===== Hero CSS ===== */
 
+$hero-edge-fade: linear-gradient(
+  to right,
+  transparent 0,
+  #000 240px,
+  #000 calc(100% - 240px),
+  transparent 100%
+);
+
 .ud-hero {
   width: 100%;
-  max-width: 1920px;
-  margin-left: auto;
-  margin-right: auto;
   background-color: var(--surface-dark);
-  background-image: none;
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: left top;
+  --ud-hero-height-cap: 720px;
 
-  @media #{$xs} {
-    background-position: 72% top;
-  }
   margin-top: var(--ud-header-height);
-  padding-top: 127px;
-  padding-bottom: 88px;
-  min-height: 1210px;
+  padding-top: clamp(56px, 7vw, 104px);
+  padding-bottom: clamp(48px, 6vw, 88px);
+  min-height: min(
+    calc(100vh - var(--ud-header-height)),
+    var(--ud-hero-height-cap)
+  );
+  min-height: min(
+    calc(100svh - var(--ud-header-height)),
+    var(--ud-hero-height-cap)
+  );
   position: relative;
   overflow: hidden;
-  display: block;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
   line-height: normal;
 
   .container {
-    max-width: 100%;
+    width: 100%;
+    max-width: 1920px;
+    margin-left: auto;
+    margin-right: auto;
     padding-left: 72px;
     padding-right: 72px;
     position: relative;
-    z-index: 1;
+    z-index: 2;
   }
 
   @media #{$xs} {
@@ -46,26 +57,89 @@
     }
   }
 
+  @media #{$xs} {
+    --ud-hero-height-cap: 520px;
+  }
+
+  @media #{$sm} {
+    --ud-hero-height-cap: 560px;
+  }
+
+  @media #{$md} {
+    --ud-hero-height-cap: 600px;
+  }
+
+  @media #{$lg, $laptop} {
+    --ud-hero-height-cap: 660px;
+  }
+
+  @media #{$xl-desktop} {
+    --ud-hero-height-cap: 760px;
+  }
+
+  @media (max-height: 560px) {
+    --ud-hero-height-cap: 0px;
+  }
+
   &::before {
     display: none;
   }
 
-  @media #{$xs} {
-    margin-top: var(--ud-header-height);
-    padding-top: 80px;
-    padding-bottom: 48px;
-    min-height: auto;
+  @media #{$xl-desktop} {
+    &::before {
+      content: "";
+      display: block;
+      position: absolute;
+      inset: -40px;
+      z-index: 0;
+      background-image: var(--ud-hero-image);
+      background-size: 100% 100%;
+      background-position: center;
+      filter: blur(120px) saturate(0.35);
+      transform: scale(1.2);
+      opacity: 0.35;
+    }
   }
 
-  @media #{$sm} {
-    padding-top: 100px;
-    padding-bottom: 64px;
-    min-height: auto;
-  }
+  // Dark gradient overlay so text is readable on all screen sizes
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: var(
+      --ud-hero-gradient,
+      linear-gradient(
+        to bottom,
+        rgba(18, 60, 64, 0.55) 0%,
+        rgba(18, 60, 64, 0.75) 60%,
+        rgba(18, 60, 64, 0.90) 100%
+      )
+    );
 
-  @media #{$md, $lg} {
-    min-height: 980px;
-    padding-top: 150px;
+    @media #{$lg, $laptop, $desktop, $xl-desktop} {
+      background: var(
+        --ud-hero-gradient,
+        linear-gradient(
+          to right,
+          rgba(18, 60, 64, 0.92) 0%,
+          rgba(18, 60, 64, 0.72) 50%,
+          rgba(18, 60, 64, 0.10) 100%
+        )
+      );
+    }
+
+    @media #{$xl-desktop} {
+      background: linear-gradient(
+        to right,
+        rgba(18, 60, 64, 0.62) 0,
+        rgba(18, 60, 64, 0.92) calc(50% - 960px),
+        rgba(18, 60, 64, 0.72) 50%,
+        rgba(18, 60, 64, 0.10) calc(50% + 960px),
+        rgba(18, 60, 64, 0.25) 100%
+      );
+    }
   }
 
   // --- Full-bleed background image ---
@@ -78,6 +152,25 @@
     margin-bottom: 0;
     z-index: 0;
 
+    &--bg {
+      background-image: var(--ud-hero-image);
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-position: left top;
+
+      @media #{$xs} {
+        background-position: 72% top;
+      }
+    }
+
+    @media #{$xl-desktop} {
+      inset: 0;
+      width: min(1920px, 100%);
+      margin-inline: auto;
+      -webkit-mask-image: $hero-edge-fade;
+      mask-image: $hero-edge-fade;
+    }
+
     img {
       width: 100%;
       height: 100%;
@@ -85,27 +178,13 @@
       object-position: center top;
       border-radius: 0;
       transform: none;
-    }
 
-    // Dark gradient overlay so text is readable on all screen sizes
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to bottom,
-        rgba(18, 60, 64, 0.55) 0%,
-        rgba(18, 60, 64, 0.75) 60%,
-        rgba(18, 60, 64, 0.90) 100%
-      );
+      @media #{$xs, $sm, $md} {
+        object-position: var(--ud-hero-image-position-mobile, center top);
+      }
 
-      @media #{$lg, $laptop} {
-        background: linear-gradient(
-          to right,
-          rgba(18, 60, 64, 0.92) 0%,
-          rgba(18, 60, 64, 0.72) 50%,
-          rgba(18, 60, 64, 0.10) 100%
-        );
+      @media #{$sm, $md} {
+        object-position: var(--ud-hero-image-position-tablet, var(--ud-hero-image-position-mobile, center top));
       }
     }
 
@@ -130,10 +209,6 @@
     max-width: 636px;
     position: relative;
     z-index: 2;
-
-    @media #{$xs, $sm} {
-      margin-bottom: 40px;
-    }
 
     .ud-hero-title {
       color: var(--text-light);
@@ -167,12 +242,12 @@
       font-size: clamp(18px, 1.8vw, 24px);
       color: var(--text-light);
       max-width: 636px;
-      margin-bottom: 52px;
+      margin-bottom: clamp(28px, 3vw, 40px);
 
       @media #{$xs} {
         font-size: 16px;
         line-height: 1.6;
-        margin-bottom: 36px;
+        margin-bottom: 28px;
       }
     }
 
@@ -188,4 +263,3 @@
   }
 
 }
-

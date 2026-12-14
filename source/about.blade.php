@@ -6,7 +6,8 @@ description: "Learn the story of LibreSign and LibreCode, a cooperative of open-
 
 @section('body')
   @include('_partials.home.hero-section', [
-    'backgroundImage' => "linear-gradient(90deg, rgba(18,60,64,.96) 0%, rgba(18,60,64,.9) 33%, rgba(18,60,64,.72) 58%, rgba(18,60,64,.35) 100%), url('{$page->baseUrl}assets/images/about/hero.png')",
+    'imageSrc' => "{$page->baseUrl}assets/images/about/hero.png",
+    'overlayGradient' => "linear-gradient(90deg, rgba(18,60,64,.96) 0%, rgba(18,60,64,.9) 33%, rgba(18,60,64,.72) 58%, rgba(18,60,64,.35) 100%)",
     'title' => $page->t('Technology, People, and Open Source Software.'),
     'description' => $page->t('Learn the story of a cooperative of open-source specialists created to bring more freedom, transparency, and security to your digital world.'),
     'actions' => [
@@ -41,7 +42,7 @@ description: "Learn the story of LibreSign and LibreCode, a cooperative of open-
               {{ $page->t('From that urgent context, our mission emerged: to build a web solution that allows contracts and proposals to be signed and managed online with full security and agility, without giving up freedom and control. This mission is deeply connected to our commitment to open source software.') }}
             </p>
             <p>
-              {{ $page->t('As an open-source solution, LibreSign gives you the freedom to audit, customize, and scale the platform to your needs. We believe trust is the core of every digital relationship — that is why every signature and workflow is protected with robust technology and complete traceability.') }}
+              {{ $page->t('As an open-source solution, LibreSign gives you the freedom to audit, customize, and scale the platform to your needs. We believe trust is the core of every digital relationship; that is why every signature and workflow is protected with robust technology and complete traceability.') }}
             </p>
           </div>
         </div>
@@ -77,7 +78,7 @@ description: "Learn the story of LibreSign and LibreCode, a cooperative of open-
               </div>
               <div class="ud-about-timeline__content">
                 <h3>{{ $page->t('The Future: Complete Digital Management.') }}</h3>
-                <p>{{ $page->t('From this scenario, LibreSign was born — combining open-source freedom with digital-signature security to transform end-to-end management.') }}</p>
+                <p>{{ $page->t('From this scenario, LibreSign was born, combining open-source freedom with digital-signature security to transform end-to-end management.') }}</p>
               </div>
             </article>
           </div>
@@ -148,7 +149,6 @@ description: "Learn the story of LibreSign and LibreCode, a cooperative of open-
                 <span>{{ $page->t('President of LibreCode') }}</span>
               </footer>
             </blockquote>
-            <a href="{{ locale_url($page, 'team') }}" class="btn ud-btn-solid-brand ud-about-team__btn">{{ $page->t('Our Complete Story') }}</a>
           </div>
         </div>
       </div>

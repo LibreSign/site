@@ -4,6 +4,7 @@ namespace App\Listeners;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Symfony\Component\Yaml\Yaml;
 use TightenCo\Jigsaw\File\InputFile;
 use TightenCo\Jigsaw\PageData;
 use TightenCo\Jigsaw\Parsers\FrontMatterParser;
@@ -74,9 +75,31 @@ class TranslateContentHandler
         }
         $this->translated = str_replace(
             $content,
-            $this->pageData->page->t($content, [], $this->languageCode),
+            $this->neutralizeTemplateSyntax($this->pageData->page->t($content, [], $this->languageCode)),
             $this->translated
         );
+    }
+
+    private function neutralizeTemplateSyntax(string $translatedContent): string
+    {
+        $translatedContent = preg_replace('/<(\/?x[-:])/', '&lt;$1', $translatedContent);
+        $translatedContent = strtr($translatedContent, [
+            '<?' => '&lt;?',
+            '{@' => '{&#64;',
+        ]);
+        if (!$this->file->isBladeFile()) {
+            return $translatedContent;
+        }
+
+        $baseUrlPlaceholder = 'LIBRESIGN_TRANSLATED_BASE_URL';
+        $translatedContent = preg_replace('/\{\{\s*\$page->baseUrl\s*\}\}/', $baseUrlPlaceholder, $translatedContent);
+        $translatedContent = strtr($translatedContent, [
+            '@' => "{{'@'}}",
+            '{{' => '@{{',
+            '{!!' => '@{!!',
+        ]);
+
+        return str_replace($baseUrlPlaceholder, '{{ $page->baseUrl }}', $translatedContent);
     }
 
     private function translateHeaders(): void
@@ -93,7 +116,9 @@ class TranslateContentHandler
                     continue;
                 }
                 $fileContent = implode("\n", array_slice($rows, 0, $i)) . "\n";
-                $fileContent.= $headerName . ': ' . $this->pageData->page->t($header[$headerName], [], $this->languageCode) . "\n";
+                $translatedValue = $this->pageData->page->t($header[$headerName], [], $this->languageCode);
+                $yamlHeader = Yaml::dump([$headerName => $translatedValue], 2, 2);
+                $fileContent .= rtrim($yamlHeader, "\n") . "\n";
                 $fileContent.= implode("\n", array_slice($rows, $i + 1));
                 $this->translated = $fileContent;
             }

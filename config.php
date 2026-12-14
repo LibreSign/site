@@ -23,8 +23,8 @@ $teamMembers = [
     [
         'name' => 'Daiane Alves',
         'gravatar' => 'fe9fbbf8677e78931af9a4a5da35e1ee',
-        'bio' => 'CEO at LibreCode, one of the largest Free Software cooperatives in Brazil, she teaches training courses on various free software programs, from basic to enterprise level, and contributes to the organization of events in the PHPRio and PHPWomenBR communities (PHP developer communities).',
-        'job_title' => 'CEO',
+        'bio' => 'President of LibreCode, a Brazilian free-software cooperative. She teaches courses on free software, from basic to enterprise level, and helps organize events in the PHPRio and PHPWomenBR communities.',
+        'job_title' => 'President',
         'social' => [
             'github' => 'https://github.com/daianealvesrj/',
             'linkedin' => 'https://www.linkedin.com/in/daianealvesrj/',
@@ -33,7 +33,7 @@ $teamMembers = [
     [
         'name' => 'Vitor Mattos',
         'gravatar' => '35d3d1e49e1939461e2670a4d1fac6a3',
-        'bio' => 'With over 20 years of experience as CTO of LibreCode, is a Zend Certified Engineer and expert in PHP, Linux, and FLOSS solutions. Passionate about technology, is an entrepreneur in the IT field and an activist for privacy. As a strong advocate for open-source software, frequently speaks at regional and national events, demonstrating his commitment to sharing knowledge, promoting the adoption of open technologies, and emphasizing the importance of privacy.',
+        'bio' => 'Vitor Mattos is LibreCode\'s CTO and has over 20 years of experience in software engineering. He is a Zend Certified Engineer with expertise in PHP, Linux, and free and open-source software (FLOSS). An IT entrepreneur and an advocate for open-source technology and privacy, he frequently speaks at regional and national events to share knowledge, promote open technologies, and emphasize the importance of privacy.',
         'job_title' => 'CTO',
         'social' => [
             'github' => 'https://github.com/vitormattos',
@@ -43,6 +43,22 @@ $teamMembers = [
 ];
 
 $authorGravatars = array_column($teamMembers, 'gravatar', 'name');
+
+// Generate collection detail pages for each catalog locale, not only English.
+// A new language catalog automatically enables its collection pages on the next build.
+$collectionLocales = array_map(
+    static fn (string $file): string => basename(dirname($file)),
+    glob(__DIR__ . '/lang/*/main.json') ?: [],
+);
+$expandLocalizedItems = static function (array $items) use ($collectionLocales): array {
+    $expanded = [];
+    foreach ($collectionLocales as $locale) {
+        foreach ($items as $item) {
+            $expanded[] = [...$item, 'locale' => $locale];
+        }
+    }
+    return $expanded;
+};
 
 // Categories that are used as internal filters and should NOT get a dedicated page.
 $categoryPageBlocklist = ['featured'];
@@ -151,38 +167,54 @@ return [
     ],
     'testimonials' => [
         [
-            'comment' => "Libresign's nextcloud integration has come a long way in the past year. If you tried it before and found it lacking, give it another chance. I can see it being a real option and alternative to other e-signature services.",
-            'author' => 'Matt Nelson'
+            'author' => 'Matt Nelson',
+            'description' => "Libresign's nextcloud integration has come a long way in the past year. If you tried it before and found it lacking, give it another chance. I can see it being a real option and alternative to other e-signature services.",
+            'origin' => 'Nextcloud App Store',
+            'url' => 'https://apps.nextcloud.com/apps/libresign',
         ],
         [
-            'comment' => "Congratulations to the LibreSign development team for creating such an efficient solution for electronic signatures! LibreSign has an intuitive interface and ease of use, allowing integration with various APIs. I've been following the development and see it improving with each new release. LibreSign makes managing digital signatures a simple and reliable experience. I highly recommend it!",
-            'author' => 'Lua Mello'
+            'author' => 'Lua Mello',
+            'description' => "Congratulations to the LibreSign development team for creating such an efficient solution for electronic signatures! LibreSign has an intuitive interface and ease of use, allowing integration with various APIs. I've been following the development and see it improving with each new release. LibreSign makes managing digital signatures a simple and reliable experience. I highly recommend it!",
+            'origin' => 'Nextcloud App Store',
+            'url' => 'https://apps.nextcloud.com/apps/libresign',
         ],
         [
-            'comment' => "Finally an excellent app for signing documents. Very good!",
-            'author' => 'Daiane Alves'
+            'author' => 'Daiane Alves',
+            'description' => "Finally an excellent app for signing documents. Very good!",
+            // Disclose this reviewer's role in the cooperative behind LibreSign.
+            'affiliation' => 'President of LibreCode',
+            'origin' => 'Nextcloud App Store',
+            'url' => 'https://apps.nextcloud.com/apps/libresign',
         ],
         [
-            'comment' => "Libresign is becoming a fully-featured alternative to expensive cloud services like DocuSign. The nextcloud integration makes it a real option to use for e-signatures.",
-            'author' => 'Metheos'
+            'author' => 'Metheos',
+            'description' => "Libresign is becoming a fully-featured alternative to expensive cloud services like DocuSign. The nextcloud integration makes it a real option to use for e-signatures.",
+            'origin' => 'AlternativeTo',
+            'url' => 'https://alternativeto.net/software/libresign/about/',
         ],
         [
-            'comment' => "LibreSign has come a long way and it is great replacement to most commercial e-signature solutions and it is open source.",
-            'author' => '0-bandage-dugouts'
+            'author' => '0-bandage-dugouts',
+            'description' => "LibreSign has come a long way and it is great replacement to most commercial e-signature solutions and it is open source.",
+            'origin' => 'AlternativeTo',
+            'url' => 'https://alternativeto.net/software/libresign/about/#post-142731',
         ],
         [
-            'comment' => "It works perfectly with the electronic certificate issued by the Spanish Government. Installation has become very simple and affordable for anyone with minimal knowledge of Nextcloud. Developer support is fantastic. It works on all devices, including mobile devices. It has different options for creating, requesting and signing signatures. Version 9 is a great leap in quality and has a lot of future. It's incredible that this application works so well and is free.",
-            'author' => 'Iván Gómez Fernández'
+            'author' => 'Iván Gómez Fernández',
+            'description' => "It works perfectly with the electronic certificate issued by the Spanish Government. Installation has become very simple and affordable for anyone with minimal knowledge of Nextcloud. Developer support is fantastic. It works on all devices, including mobile devices. It has different options for creating, requesting and signing signatures. Version 9 is a great leap in quality and has a lot of future. It's incredible that this application works so well and is free.",
+            'origin' => 'LibreSign customer story',
+            'url' => 'https://libresign.coop/posts/libresign-brings-digital-signature-solutions-with-agility-security-and-autonomy/',
         ],
         [
-            'comment' => "A simple and complete solution. It speeds up processes and can eliminate the use of paper. We integrated it with our public management system or e-Cidade, it was absurdly good. Congratulations.",
-            'author' => 'Igor Afonso Oliveira Ruas'
+            'author' => 'Igor Afonso Oliveira Ruas',
+            'description' => "A simple and complete solution. It speeds up processes and can eliminate the use of paper. We integrated it with our public management system or e-Cidade, it was absurdly good. Congratulations.",
+            'origin' => 'Direct customer testimonial',
+            'url' => null,
         ],
     ],
     'frequentlyQuestions' => [
         [
             'question' => 'Is LibreSign free?',
-            'answer' => 'Yes. LibreSign is free and open source software. What you pay for, if needed, is support, managed hosting, and other enterprise services provided by LibreCode.'
+            'answer' => 'Yes. LibreSign is free and open source software, with no license fees. "Free" means both no cost and freedom: the source code is available on <a href="https://github.com/LibreSign/libresign">GitHub</a>, and anyone can inspect and modify it. LibreCode only charges for optional services, such as managed hosting and professional support.'
         ],
         [
             'question' => 'What does "user" mean for billing?',
@@ -210,7 +242,7 @@ return [
         ],
         [
             'question' => 'Which signature standards are supported?',
-            'answer' => 'LibreSign supports SES, AES, and QES workflows. For QES, a qualified digital certificate in PFX format is required.'
+            'answer' => 'LibreSign supports workflows for simple, advanced, and qualified electronic signatures, depending on the identity and trust-service configuration. Under eIDAS, a qualified electronic signature requires a qualified certificate and a qualified signature creation device (QSCD); a PFX file alone does not establish QES status.'
         ],
         [
             'question' => 'Is LibreSign eIDAS compliant?',
@@ -262,7 +294,7 @@ return [
         ],
         [
             'question' => 'Do I need a digital certificate to sign documents?',
-            'answer' => 'No. LibreSign creates a digital certificate for each user who does not have a personal digital certificate.'
+            'answer' => 'No. Depending on the signing mode and configuration, users can sign electronically without supplying a personal digital certificate. Where internal certificate issuance is enabled, LibreSign can generate a certificate for the signer.'
         ],
         [
             'question' => 'What is LibreSign?',
@@ -274,7 +306,7 @@ return [
         ],
         [
             'question' => 'What is the difference between digital and electronic signatures?',
-            'answer' => 'A digital signature uses a digital certificate, which provides greater security and legal validity. Electronic signatures, on the other hand, are made in other ways, such as by e-mail or cell phone, and also have legal validity, depending on the context.'
+            'answer' => 'A digital signature is a cryptographic form of electronic signature that uses cryptographic keys to detect changes to signed data and may rely on a certificate to bind a key to an identity. Other electronic signatures may use different evidence of identity and intent. Their legal effects depend on applicable law and the complete signing process.'
         ],
         [
             'question' => 'Is LibreSign compatible with mobile devices?',
@@ -571,19 +603,13 @@ return [
         'products_wordpress' => [
             'items' => fn ($page) => $wooCommerceProductCollection->items($page),
         ],
-        'team' => [
-            'path' => function($page){
-                return 'team/' . Str::slug($page->name);
-            },
-            'extends' => '_layouts.team-member',
-            'items' => $teamMembers,
-        ],
         'categories' => [
             'path' => function($page) {
-                return 'category/' . $page->slug;
+                return ($page->locale === packageDefaultLocale() ? '' : $page->locale . '/')
+                    . 'category/' . $page->slug;
             },
             'extends' => '_layouts.category-page',
-            'items' => (function() use ($categoryPageBlocklist) {
+            'items' => (function() use ($categoryPageBlocklist, $expandLocalizedItems) {
                 $files = array_merge(
                     glob('source/_posts/*.md') ?: [],
                     glob('source/_posts/_tmp/*.md') ?: [],
@@ -608,7 +634,7 @@ return [
                         }
                     }
                 }
-                return array_values($seen);
+                return $expandLocalizedItems(array_values($seen));
             })(),
         ],
     ],

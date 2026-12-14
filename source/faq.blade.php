@@ -54,7 +54,7 @@ description: "Answers to common questions about LibreSign: how it works, digital
                 </button>
                 <div id="faq-item-{{ $item }}" class="accordion-collapse collapse">
                   <div class="ud-faq-body">
-                    {{ $page->t($frequentlyQuestion->answer)}}
+                    {!! \App\Support\Translation\TranslatedHtmlSanitizer::sanitize($page->t($frequentlyQuestion->answer)) !!}
                   </div>
                 </div>
               </div>
@@ -64,6 +64,11 @@ description: "Answers to common questions about LibreSign: how it works, digital
       </div>
 
       <div class="text-center mt-5 pt-2">
+        <p class="mb-3">{{ $page->t('For installation, access permissions, external signing invitations, and API integration details, consult the technical guides for your installed LibreSign version.') }}</p>
+        <div class="d-flex justify-content-center flex-wrap gap-3 mb-4">
+          <a href="{{ locale_url($page, 'posts/libresign-api-guide') }}" class="btn ud-btn-solid-brand">{{ $page->t('API Integration Guide') }}</a>
+          <a href="https://docs.libresign.coop/" class="btn ud-btn-outline-brand" target="_blank" rel="noopener noreferrer">{{ $page->t('Official Documentation') }}</a>
+        </div>
         <p class="mb-4">{{ $page->t('Still have questions? Our team is ready to help.') }}</p>
         <a href="{{ locale_url($page, 'contact-us') }}" class="btn ud-btn-solid-brand">
           {{ $page->t('Talk to Our Specialists') }}
@@ -78,10 +83,10 @@ description: "Answers to common questions about LibreSign: how it works, digital
   foreach ($page->frequentlyQuestions as $fq) {
     $faqEntities[] = [
       '@type' => 'Question',
-      'name' => $fq->question,
+      'name' => $page->t($fq->question),
       'acceptedAnswer' => [
         '@type' => 'Answer',
-        'text' => $fq->answer,
+        'text' => $page->t($fq->answer),
       ],
     ];
   }
@@ -89,7 +94,7 @@ description: "Answers to common questions about LibreSign: how it works, digital
     '@context' => 'https://schema.org',
     '@type' => 'FAQPage',
     'mainEntity' => $faqEntities,
-  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_HEX_TAG);
 @endphp
 <script type="application/ld+json">
 {!! $faqJsonLd !!}

@@ -1,12 +1,13 @@
 ---
 title: "LibreSign Features - Secure Open Source Digital Signatures"
-description: "Explore LibreSign's core features: digital signatures, document management, multi-signer workflows, API integrations, and more — all on your own self-hosted Nextcloud."
+description: "Explore LibreSign's core features: digital signatures, document management, multi-signer workflows, API integrations, and more on your own self-hosted Nextcloud."
 ---
 @extends('_layouts.main')
 
 @section('body')
   @include('_partials.home.hero-section', [
-    'backgroundImage' => "linear-gradient(90deg, rgba(18,60,64,.96) 0%, rgba(24,76,78,.9) 33%, rgba(24,76,78,.58) 58%, rgba(0,163,190,.18) 100%), url('{$page->baseUrl}assets/images/solutions/features-hero.png')",
+    'imageSrc' => "{$page->baseUrl}assets/images/solutions/features-hero.png",
+    'overlayGradient' => "linear-gradient(90deg, rgba(18,60,64,.96) 0%, rgba(24,76,78,.9) 33%, rgba(24,76,78,.58) 58%, rgba(0,163,190,.18) 100%)",
     'title' => $page->t('Innovation and Security on a Single Platform.'),
     'description' => $page->t('Explore the capabilities that transform digital document management and elevate security and efficiency across your organization.'),
     'actions' => [
@@ -51,7 +52,7 @@ description: "Explore LibreSign's core features: digital signatures, document ma
           <a href="{{ locale_url($page, 'contact-us') }}" class="btn ud-btn-solid-warm">
             {{ $page->t('Talk to a Specialist') }}
           </a>
-          <a href="{{ locale_url($page, 'register') }}" class="btn ud-btn-ghost">
+          <a href="{{ locale_url($page, 'pricing') }}" class="btn ud-btn-ghost">
             {{ $page->t('Try for Free') }}
           </a>
         </div>

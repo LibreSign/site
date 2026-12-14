@@ -4,8 +4,17 @@
 
  <!-- ====== Principal Banner Start ====== -->
     @include('_partials.home.hero-section', [
-      'imageSrc' => $page->baseUrl . 'assets/images/hero/hero-image.png',
-      'imageAlt' => $page->t('Professional using digital signature'),
+      'imageSrc' => $page->baseUrl . 'assets/images/hero/hero-image.webp',
+      'imageSrcset' => implode(', ', [
+        $page->baseUrl . 'assets/images/hero/hero-image-960.webp 960w',
+        $page->baseUrl . 'assets/images/hero/hero-image-1440.webp 1440w',
+        $page->baseUrl . 'assets/images/hero/hero-image-1920.webp 1920w',
+        $page->baseUrl . 'assets/images/hero/hero-image.webp 2880w',
+      ]),
+      'imageSizes' => '(max-width: 991px) 1440px, (max-width: 1399px) 1584px, (max-width: 1727px) 1728px, (min-width: 1921px) 1920px, 100vw',
+      'imagePositionMobile' => '62% top',
+      'imagePositionTablet' => '40% top',
+      'imageAlt' => $page->t('LibreCode cooperative member signing a document digitally'),
       'title' => $page->t('The secure, open source digital signature for your world.'),
       'mobileTitle' => $page->t('Secure digital signatures for your team.'),
       'description' => $page->t('Reduce bureaucracy and speed up your processes: sign, manage, and validate documents with technology you control.'),
@@ -99,11 +108,17 @@
         [
           'title' => $page->t('Total Control and Flexibility to Integrate?'),
           'icon' => $page->baseUrl . 'assets/images/icon/features/integration-flexibility.svg',
-          'body' => $page->t('Easily integrate, customize to your needs, and enjoy the freedom of a robust, scalable architecture under your control.'),
-          'actions' => [[
-            'href' => locale_url($page, 'tecnical-details'),
-            'label' => $page->t('Technical Details for IT.'),
-          ]],
+          'body' => $page->t('Run LibreSign as an open-source Nextcloud app on infrastructure you control, and connect existing systems through its API.'),
+          'actions' => [
+            [
+              'href' => locale_url($page, 'tecnical-details'),
+              'label' => $page->t('Technical Details for IT.'),
+            ],
+            [
+              'href' => locale_url($page, 'posts/libresign-api-guide'),
+              'label' => $page->t('API Integration Guide'),
+            ],
+          ],
         ],
       ];
     @endphp
@@ -119,7 +134,7 @@
     @include('_partials.post-list', [
       'sectionClass' => 'ud-home-benefits',
       'title'        => $page->t('Key benefits for your organization'),
-      'subtitle'     => $page->t('From document security to workflow automation — built for organizations of every size.'),
+      'subtitle'     => $page->t('From document security to workflow automation: built for organizations of every size.'),
       'category'     => 'featured',
       'format'       => 'feature',
     ])
@@ -129,7 +144,7 @@
     <section
       class="ud-home-video"
       data-aos="fade-up"
-      style="--ud-home-video-bg: url('{{ $page->baseUrl }}assets/images/conection_wallpaper_mobile.png');"
+      style="--ud-home-video-bg: url('{{ $page->baseUrl }}assets/images/conection_wallpaper_mobile.webp');"
     >
       <div class="container">
         <div class="row">
@@ -145,7 +160,7 @@
         <div class="row justify-content-center mt-5">
           <div class="col-lg-6 text-center">
             <div class="ud-home-video__media">
-              <img src="{{ $page->baseUrl }}assets/images/libresign_mobile_acess_oficial.png" alt="{{ $page->t('LibreSign mobile application demo') }}" loading="lazy">
+              <img src="{{ $page->baseUrl }}assets/images/libresign_mobile_acess_oficial.webp" alt="{{ $page->t('LibreSign mobile application demo') }}" loading="lazy">
             </div>
             <div class="mt-4">
               <a href="{{ locale_url($page, 'features') }}" class="btn ud-btn-solid-warm ud-home-video__action">
@@ -224,11 +239,6 @@
           'label' => $page->t('Request your personalized demo'),
           'class' => 'ud-home-cta__btn ud-home-cta__btn--primary',
         ],
-        [
-          'href' => locale_url($page, 'register'),
-          'label' => $page->t('Try LibreSign now (free trial)'),
-          'class' => 'ud-home-cta__btn ud-home-cta__btn--secondary',
-        ],
       ],
     ])
     <!-- ====== CTA End ====== -->
@@ -264,7 +274,7 @@
     "@type": "Offer",
     "price": "0",
     "priceCurrency": "USD",
-    "description": "Free and open source. Commercial plans available — contact us for details."
+    "description": "Free and open source. Commercial plans available, contact us for details."
   },
   "author": {
     "@id": "https://libresign.coop/#organization"

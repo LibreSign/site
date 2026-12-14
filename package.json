@@ -5,12 +5,14 @@
         "watch": "NODE_ENV=development vite build --watch",
         "build-assets": "NODE_ENV=local vite build",
         "staging": "NODE_ENV=staging vite build",
-        "prod": "NODE_ENV=production vite build"
+        "prod": "NODE_ENV=production vite build",
+        "test:js": "node --test tests/js/*.test.mjs",
+        "test:html": "node --test tests/js/*.smoke.mjs"
     },
     "devDependencies": {
         "@tighten/jigsaw-vite-plugin": "^2.0.0",
         "sass": "^1.100.0",
-        "vite": "^8.0.16"
+        "vite": "^8.3.5"
     },
     "dependencies": {
         "@fontsource/montserrat": "^5.2.8",

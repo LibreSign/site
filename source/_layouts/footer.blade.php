@@ -121,13 +121,13 @@
                                     <a href="{{ $footerLocaleUrl('success-stories') }}">{{ $page->t("Success Stories")}}</a>
                                 </li>
                                 <li>
-                                    <a href="{{ $footerLocaleUrl('team') }}">{{ $page->t("Team")}}</a>
-                                </li>
-                                <li>
                                     <a href="{{ $footerLocaleUrl('cooperatives') }}">{{ $page->t("Cooperatives")}}</a>
                                 </li>
                                 <li>
                                     <a href="{{ $footerLocaleUrl('privacy-policy') }}">{{ $page->t("Privacy Policy")}}</a>
+                                </li>
+                                <li>
+                                    <a href="{{ $footerLocaleUrl('brand') }}">{{ $page->t("Brand and pronunciation")}}</a>
                                 </li>
                             </ul>
                         </nav>
@@ -172,7 +172,7 @@
          data-contact-url="https://contato.librecode.coop/"
          aria-label="{{ $page->t('Contact sales team for a quote') }}">
         <div class="bubble bubble-text">
-            <p>{{ $page->t("How about an exclusive quote to sign up for LibreSign?") }}</p>
+            <p>{{ $page->t("Need help deploying LibreSign? Ask for a quote for optional professional services.") }}</p>
         </div>
         <div class="image-wrapper">
             <div class="image">

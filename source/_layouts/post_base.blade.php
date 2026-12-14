@@ -44,9 +44,9 @@
                       @endif
                       <span>
                         @php
-                            $author = '<a href="' . $page->baseUrl . 'team/' . \Illuminate\Support\Str::slug($page->author) . '"> ' . $page->author . '</a>';
+                            $author = e($page->author);
                         @endphp
-                        {!! $page->t("By %s", [$author]) !!}
+                        {!! vsprintf(e($page->t('By %s')), [$author]) !!}
                       </span>
                     </div>
 
@@ -95,26 +95,20 @@
                             $articleGravatar = $article->gravatar ?? ($page->authorGravatars[$article->author] ?? null);
                           @endphp
                           @if($article->author === 'LibreSign')
-                            <a href="{{ locale_url($page, 'team/' . \Illuminate\Support\Str::slug($article->author)) }}">
                               <img
                                 src="{{$page->baseUrl}}assets/images/logo/Avatar-LibreSign.png"
                                 alt="LibreSign"
                               >
-                            </a>
                           @elseif(!empty($articleGravatar))
-                            <a href="{{ locale_url($page, 'team/' . \Illuminate\Support\Str::slug($article->author)) }}">
                               <img
-                                  src="https://www.gravatar.com/avatar/{{ $articleGravatar }}?size=40"
+                                  src="https://www.gravatar.com/avatar/{{ $articleGravatar }}?size=80"
                                   alt="{{ $article->author }}"
                                 >
-                            </a>
                           @else
-                            <a href="{{ locale_url($page, 'team/' . \Illuminate\Support\Str::slug($article->author)) }}">
                               <img
                                 src="{{$page->baseUrl}}assets/images/logo/Avatar-LibreSign.png"
                                 alt="{{ $article->author }}"
                               >
-                            </a>
                           @endif
                         </div>
                         <div class="ud-article-content">
@@ -123,7 +117,7 @@
                               {{ $page->t($article->title) }}
                             </a>
                           </h5>
-                          <a href="{{ locale_url($page, 'team/' . \Illuminate\Support\Str::slug($article->author)) }}"> {{ $article->author }} </a>
+                          <span>{{ $article->author }}</span>
                         </div>
                       </li>
                       @php $count++; @endphp

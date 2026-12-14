@@ -27,7 +27,7 @@ class WooCommerceProductCollection
         $accountUrl = rtrim((string) $page->get('accountUrl'), '/');
         $productFields = 'id,slug,title,date,lang,translations,link,status';
         $featuredProductsResponse = $this->fetchJson(
-            $accountUrl . '/wp-json/wp/v2/product?featured=true&per_page=100&_fields=' . $productFields
+            $accountUrl . '/wp-json/wc/store/v1/products?featured=true&catalog_visibility=visible&per_page=100&_fields=id'
         );
         $languagesResponse = $this->fetchContent($accountUrl . '/wp-json/pll/v1/languages');
 
@@ -35,9 +35,12 @@ class WooCommerceProductCollection
             return collect();
         }
 
-        $featuredProducts = collect($featuredProductsResponse)
-            ->filter(fn (array $product) => ($product['status'] ?? null) === 'publish')
+        $featuredProductIds = collect($featuredProductsResponse)
+            ->filter(fn ($product) => is_array($product) && isset($product['id']))
+            ->pluck('id')
+            ->unique()
             ->values();
+        $featuredProducts = $this->fetchLocalizedProducts($featuredProductIds, $accountUrl, $productFields);
         $wordPressLanguages = json_decode($languagesResponse) ?: [];
 
         if ($featuredProducts->isEmpty()) {
@@ -55,27 +58,29 @@ class WooCommerceProductCollection
             ->unique()
             ->values();
 
-        $localizedProductsById = $this->fetchLocalizedProducts($localizedProductIds, $accountUrl, $productFields);
-        $productDetailsById = $this->fetchStoreProductDetails($localizedProductIds, $accountUrl);
-        $authenticatedProductDetailsById = $this->fetchAuthenticatedProductDetails($localizedProductIds, $accountUrl);
+        $localizedProductsById = $featuredProducts->merge(
+            $this->fetchLocalizedProducts($localizedProductIds->diff($featuredProductIds)->values(), $accountUrl, $productFields)
+        )->keyBy('id');
+        $publicProductDetailsById = $this->fetchPublicStoreProductDetails($localizedProductIds, $accountUrl);
+        $authenticatedEnrichmentById = $this->fetchAuthenticatedProductEnrichment($localizedProductIds, $accountUrl);
 
         return $localizedProductIds
             ->map(function (int $productId) use (
                 $localizedProductsById,
-                $productDetailsById,
-                $authenticatedProductDetailsById,
+                $publicProductDetailsById,
+                $authenticatedEnrichmentById,
                 $wordPressLanguages,
             ) {
                 $fromApi = $localizedProductsById->get($productId);
 
-                if (!is_array($fromApi)) {
+                if (!is_array($fromApi) || !$publicProductDetailsById->has($productId)) {
                     return null;
                 }
 
                 return $this->transformer->mapProduct(
                     $fromApi,
-                    $productDetailsById->get($productId, []),
-                    $authenticatedProductDetailsById->get($productId, []),
+                    $publicProductDetailsById->get($productId, []),
+                    $authenticatedEnrichmentById->get($productId, []),
                     $wordPressLanguages
                 );
             })
@@ -98,7 +103,7 @@ class WooCommerceProductCollection
             ->keyBy('id');
     }
 
-    private function fetchStoreProductDetails(Collection $localizedProductIds, string $accountUrl): Collection
+    private function fetchPublicStoreProductDetails(Collection $localizedProductIds, string $accountUrl): Collection
     {
         return $localizedProductIds
             ->chunk(100)
@@ -106,14 +111,14 @@ class WooCommerceProductCollection
                 return $this->fetchJson(
                     $accountUrl
                     . '/wp-json/wc/store/v1/products?include=' . implode(',', $chunk->all())
-                    . '&orderby=include&per_page=100'
+                    . '&orderby=include&catalog_visibility=visible&per_page=100'
                 ) ?: [];
             })
             ->filter(fn (array $product) => isset($product['id']))
             ->keyBy('id');
     }
 
-    private function fetchAuthenticatedProductDetails(Collection $localizedProductIds, string $accountUrl): Collection
+    private function fetchAuthenticatedProductEnrichment(Collection $localizedProductIds, string $accountUrl): Collection
     {
         if (empty($this->authenticatedHeaders)) {
             return collect();
@@ -122,15 +127,29 @@ class WooCommerceProductCollection
         return $localizedProductIds
             ->chunk(100)
             ->flatMap(function (Collection $chunk) use ($accountUrl) {
-                return $this->fetchJson(
-                    $accountUrl
+                $url = $accountUrl
                     . '/wp-json/wc/v3/products?include=' . implode(',', $chunk->all())
-                    . '&orderby=include&per_page=100&_fields=id,attributes',
-                    $this->authenticatedHeaders
-                ) ?: [];
+                    . '&orderby=include&per_page=100&_fields=id,attributes';
+                $response = $this->fetchJson($url, $this->authenticatedHeaders);
+
+                if ($response === null) {
+                    $this->logAuthenticatedEnrichmentFailure($url);
+
+                    return [];
+                }
+
+                return $response;
             })
             ->filter(fn (array $product) => isset($product['id']))
             ->keyBy('id');
+    }
+
+    protected function logAuthenticatedEnrichmentFailure(string $url): void
+    {
+        error_log(sprintf(
+            '[WooCommerceProductCollection] Authenticated enrichment unavailable, using public Store API data only: %s',
+            $url
+        ));
     }
 
     protected function fetchJson(string $url, array $headers = []): ?array
@@ -161,3 +180,4 @@ class WooCommerceProductCollection
     }
 
 }
+
