@@ -4,8 +4,9 @@
     $footerAssetBase = $isFooterFragment ? $siteOrigin . '/' : $page->baseUrl;
     $footerCssUrl = $isFooterFragment ? $siteOrigin . vite('source/_assets/scss/footer-fragment.scss') : '';
     $footerJsUrl = $isFooterFragment ? $siteOrigin . vite('source/_assets/js/footer-fragment.js') : '';
-    $footerLocaleUrl = function (string $path = '') use ($page, $isFooterFragment, $siteOrigin) {
-        $url = locale_url($page, $path);
+    $fragmentLocale = \App\Support\Translation\FragmentLocale::forPage($page);
+    $footerLocaleUrl = function (string $path = '') use ($page, $isFooterFragment, $siteOrigin, $fragmentLocale) {
+        $url = locale_url($page, $path, $fragmentLocale);
 
         if (! $isFooterFragment) {
             return $url;
