@@ -4,8 +4,9 @@
     $headerAssetBase = $isHeaderFragment ? $siteOrigin . '/' : $page->baseUrl;
     $headerCssUrl = $isHeaderFragment ? $siteOrigin . vite('source/_assets/scss/header-fragment.scss') : '';
     $headerJsUrl = $isHeaderFragment ? $siteOrigin . vite('source/_assets/js/header-fragment.js') : '';
-    $headerLocaleUrl = function (string $path = '') use ($page, $isHeaderFragment, $siteOrigin) {
-        $url = locale_url($page, $path);
+    $fragmentLocale = \App\Support\Translation\FragmentLocale::forPage($page);
+    $headerLocaleUrl = function (string $path = '') use ($page, $isHeaderFragment, $siteOrigin, $fragmentLocale) {
+        $url = locale_url($page, $path, $fragmentLocale);
 
         if (! $isHeaderFragment) {
             return $url;
@@ -20,7 +21,7 @@
             return $url;
         }
 
-        return $siteOrigin . '/' . ltrim($url, '/');
+        return $siteOrigin . \App\Support\Translation\FragmentLocale::headerPath($localeCode, packageDefaultLocale($page));
     };
 @endphp
 
@@ -141,7 +142,7 @@
       </div>
       <div class="d-flex align-items-center">
         @php
-          $detectedLocale = current_path_locale($page);
+          $detectedLocale = $fragmentLocale;
           $availableLocales = array_keys($page->locales());
           $activeLocale = in_array($detectedLocale, $availableLocales) ? $detectedLocale : 'en';
         @endphp
