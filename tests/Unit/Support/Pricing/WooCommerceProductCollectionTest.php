@@ -14,7 +14,7 @@ final class WooCommerceProductCollectionTest extends TestCase
 {
     private const ACCOUNT_URL = 'https://account.example.test';
 
-    private const PRODUCT_FIELDS = 'id,slug,title,date,lang,translations,link,status';
+    private const PRODUCT_FIELDS = 'id,slug,title,date,lang,translations,link,status,localized_links';
 
     #[DataProvider('emptyItemsProvider')]
     public function testItemsReturnsEmptyCollectionWhenInputsAreUnavailable(

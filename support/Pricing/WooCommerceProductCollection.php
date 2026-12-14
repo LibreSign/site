@@ -25,7 +25,7 @@ class WooCommerceProductCollection
         }
 
         $accountUrl = rtrim((string) $page->get('accountUrl'), '/');
-        $productFields = 'id,slug,title,date,lang,translations,link,status';
+        $productFields = 'id,slug,title,date,lang,translations,link,status,localized_links';
         $featuredProductsResponse = $this->fetchJson(
             $accountUrl . '/wp-json/wc/store/v1/products?featured=true&catalog_visibility=visible&per_page=100&_fields=id'
         );

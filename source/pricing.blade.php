@@ -48,7 +48,7 @@ description: "LibreSign is preparing commercial plans for organizations that nee
             $price = $product->price ?? null;
             $detailAttributes = $productEntry['detailAttributes'] ?? [];
             $hasPriceRange = $product->hasPriceRange ?? false;
-            $permalink = $product->permalink ?? '#';
+            $permalink = $productEntry['permalink'];
             $buttonLabel = !empty($product->buttonLabel) ? $product->buttonLabel : $page->t('View product');
             $cardHighlights = $productEntry['cardHighlights'] ?? [];
             $pricingCardStyle = $pricingStyleBuilder->buildCardStyle((array) ($product->pricingCardColors ?? []));
