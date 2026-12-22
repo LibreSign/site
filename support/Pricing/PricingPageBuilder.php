@@ -30,6 +30,7 @@ final class PricingPageBuilder
 
                 return [
                     'product' => $productEntry['product'],
+                    'permalink' => $productEntry['permalink'],
                     'displayAttributes' => $productEntry['displayAttributes'],
                     'detailAttributes' => $this->filterDetailAttributes($productEntry['displayAttributes']),
                     'cardHighlights' => $this->buildCardHighlights(
@@ -84,6 +85,7 @@ final class PricingPageBuilder
 
         return [
             'product' => $selectedProduct,
+            'permalink' => $this->localizedProductPermalink($selectedProduct, $currentLocale, $defaultLocale),
             'displayAttributes' => $displayAttributes,
             'sortMetrics' => [
                 'storageCapacity' => $this->parseStorageCapacity($storageAttribute),
@@ -147,7 +149,7 @@ final class PricingPageBuilder
 
             $comparisonProducts[] = [
                 'title' => $selectedProduct->title ?? '',
-                'permalink' => $selectedProduct->permalink ?? '#',
+                'permalink' => $productEntry['permalink'],
                 'pricingCardColors' => (array) ($selectedProduct->pricingCardColors ?? []),
                 'featureGroups' => $featureGroups,
                 'detailValues' => $detailValues,
@@ -267,6 +269,37 @@ final class PricingPageBuilder
         }
 
         return strcasecmp((string) ($leftEntry['product']->title ?? ''), (string) ($rightEntry['product']->title ?? ''));
+    }
+
+    private function localizedProductPermalink($product, ?string $currentLocale, ?string $defaultLocale): string
+    {
+        $canonical = $product->permalink ?? '#';
+        $locale = $this->normalizeLocale($currentLocale);
+        if ($locale === null || $locale === $this->normalizeLocale($defaultLocale)) {
+            return $canonical;
+        }
+
+        // On the static website, pt denotes European Portuguese; pt-BR is Brazilian.
+        $locale = $locale === 'pt' ? 'pt-pt' : $locale;
+        $links = [];
+        foreach ((array) ($product->localizedLinks ?? []) as $language => $url) {
+            if (is_string($url) && $url !== '') {
+                $links[$this->normalizeLocale((string) $language)] = $url;
+            }
+        }
+        if (isset($links[$locale])) {
+            return $links[$locale];
+        }
+
+        // Unqualified languages such as fr and cs are safe only when unambiguous.
+        if (!str_contains($locale, '-')) {
+            $matches = array_filter($links, fn ($key) => $this->localeBase($key) === $locale, ARRAY_FILTER_USE_KEY);
+            if (count($matches) === 1) {
+                return reset($matches);
+            }
+        }
+
+        return $canonical;
     }
 
     private function selectLocalizedProduct(Collection $group, ?string $currentLocale, ?string $defaultLocale)

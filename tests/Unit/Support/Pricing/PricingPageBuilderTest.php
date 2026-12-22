@@ -235,6 +235,33 @@ final class PricingPageBuilderTest extends TestCase
         self::assertSame('Recurso PT-BR', $entry['cardHighlights'][0]['label']);
     }
 
+    #[DataProvider('localizedLinkProvider')]
+    public function testBuildUsesPublishedLocalizedLinksForCardsAndComparison(string $locale, string $expected): void
+    {
+        $viewModel = $this->builder->build($this->makeProducts([[
+            'id' => 1,
+            'title' => 'Basic',
+            'permalink' => 'https://account.example.test/product/basic/',
+            'localizedLinks' => [
+                'pt-BR' => 'https://account.example.test/pt/?product=basic',
+                'pt-PT' => 'https://account.example.test/pt-pt/?product=basic',
+                'fr-FR' => 'https://account.example.test/fr/?product=basic',
+            ],
+        ]]), $locale, 'en-US');
+
+        self::assertSame($expected, $viewModel['productEntries']->first()['permalink']);
+        self::assertSame($expected, $viewModel['comparisonProducts']->first()['permalink']);
+    }
+
+    public static function localizedLinkProvider(): iterable
+    {
+        yield ['pt-BR', 'https://account.example.test/pt/?product=basic'];
+        yield ['pt', 'https://account.example.test/pt-pt/?product=basic'];
+        yield ['fr', 'https://account.example.test/fr/?product=basic'];
+        yield ['en-US', 'https://account.example.test/product/basic/'];
+        yield ['de', 'https://account.example.test/product/basic/'];
+    }
+
     /**
      * @param list<array<string, mixed>> $products
      */
