@@ -32,3 +32,7 @@ updates:
     directory: /.docker/php
     patterns: ["*"]
     multi-ecosystem-group: all-dependencies
+    ignore:
+      # The site is built, tested and deployed with PHP 8.3.
+      - dependency-name: "php"
+        versions: [">=8.4"]
