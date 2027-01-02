@@ -25,9 +25,9 @@ class WooCommerceProductCollection
         }
 
         $accountUrl = rtrim((string) $page->get('accountUrl'), '/');
-        $productFields = 'id,slug,title,date,lang,translations,link,status';
+        $productFields = 'id,slug,title,date,lang,translations,link,status,localized_links';
         $featuredProductsResponse = $this->fetchJson(
-            $accountUrl . '/wp-json/wp/v2/product?featured=true&per_page=100&_fields=' . $productFields
+            $accountUrl . '/wp-json/wc/store/v1/products?featured=true&catalog_visibility=visible&per_page=100&_fields=id'
         );
         $languagesResponse = $this->fetchContent($accountUrl . '/wp-json/pll/v1/languages');
 
@@ -35,9 +35,12 @@ class WooCommerceProductCollection
             return collect();
         }
 
-        $featuredProducts = collect($featuredProductsResponse)
-            ->filter(fn (array $product) => ($product['status'] ?? null) === 'publish')
+        $featuredProductIds = collect($featuredProductsResponse)
+            ->filter(fn ($product) => is_array($product) && isset($product['id']))
+            ->pluck('id')
+            ->unique()
             ->values();
+        $featuredProducts = $this->fetchLocalizedProducts($featuredProductIds, $accountUrl, $productFields);
         $wordPressLanguages = json_decode($languagesResponse) ?: [];
 
         if ($featuredProducts->isEmpty()) {
@@ -55,7 +58,9 @@ class WooCommerceProductCollection
             ->unique()
             ->values();
 
-        $localizedProductsById = $this->fetchLocalizedProducts($localizedProductIds, $accountUrl, $productFields);
+        $localizedProductsById = $featuredProducts->merge(
+            $this->fetchLocalizedProducts($localizedProductIds->diff($featuredProductIds)->values(), $accountUrl, $productFields)
+        )->keyBy('id');
         $publicProductDetailsById = $this->fetchPublicStoreProductDetails($localizedProductIds, $accountUrl);
         $authenticatedEnrichmentById = $this->fetchAuthenticatedProductEnrichment($localizedProductIds, $accountUrl);
 
@@ -68,7 +73,7 @@ class WooCommerceProductCollection
             ) {
                 $fromApi = $localizedProductsById->get($productId);
 
-                if (!is_array($fromApi)) {
+                if (!is_array($fromApi) || !$publicProductDetailsById->has($productId)) {
                     return null;
                 }
 
@@ -106,7 +111,7 @@ class WooCommerceProductCollection
                 return $this->fetchJson(
                     $accountUrl
                     . '/wp-json/wc/store/v1/products?include=' . implode(',', $chunk->all())
-                    . '&orderby=include&per_page=100'
+                    . '&orderby=include&catalog_visibility=visible&per_page=100'
                 ) ?: [];
             })
             ->filter(fn (array $product) => isset($product['id']))
